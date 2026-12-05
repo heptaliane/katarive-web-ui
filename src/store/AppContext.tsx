@@ -600,23 +600,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!batchNarration) return;
       const item = batchNarration.items[index];
       if (item.status !== JobStatus.COMPLETED) return;
-      dispatch({
-        type: "SET_NARRATION",
-        narration: {
-          url: item.url,
-          narrator: state.selectedNarrator,
-          speakerId: state.selectedSpeakerId ?? 0,
-          status: item.status,
-          audioPath: item.audioPath,
-        },
-      });
+
       // Also update selectedSourceItemUrl to highlight in the list
       dispatch({ type: "SET_SOURCE_ITEM_LOADING", url: item.url });
+
       client.getSourceItem({ url: item.url }).then((res) => {
         dispatch({
           type: "SET_SOURCE_ITEM",
           status: res.status,
           item: res.item,
+        });
+        
+        // After loading source item, set narration with the audio path
+        // This ensures narration is properly populated (not null)
+        dispatch({
+          type: "SET_NARRATION",
+          narration: {
+            url: item.url,
+            narrator: state.selectedNarrator,
+            speakerId: state.selectedSpeakerId ?? 0,
+            status: item.status,
+            audioPath: item.audioPath,
+          },
         });
       });
     },
