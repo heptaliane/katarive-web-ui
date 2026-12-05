@@ -10,6 +10,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     base: mode === "development" ? "/" : "/static/",
     server: {
+      host: "0.0.0.0",
       proxy: apiBaseUrl
         ? {
             "/api.v1.KatariveService": {
